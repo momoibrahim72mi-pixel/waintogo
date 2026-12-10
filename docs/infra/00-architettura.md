@@ -69,7 +69,7 @@ L'account va passato a **Pay As You Go** con un avviso di budget a 1 €. Resta 
 | 1 | Account OCI messo in sicurezza: MFA, compartment, budget, Pay As You Go | `01-account-oci.md` |
 | 2 | Dominio e DNS su Cloudflare | `02-dominio-dns.md` |
 | 3 | Terraform e credenziali API OCI | `03-terraform-e-credenziali.md` |
-| 4 | Rete VCN e cluster OKE con Terraform, `kubectl` dal PC | `04a`, `04b`, `04c` e successive |
+| 4 | Rete VCN e cluster OKE con Terraform, `kubectl` dal PC | `04a`, `04b`, `04c`, `04d` e successive |
 | 5 | Ingress, cert-manager, hello world in HTTPS | `05-ingress-tls.md` |
 | 6 | Postgres con CNPG e backup su Object Storage | `06-database.md` |
 | 7 | OCIR e CI/CD con GitHub Actions e Argo CD | `07-cicd.md` |
