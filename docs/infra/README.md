@@ -12,6 +12,7 @@ Il codice Terraform è in [`infra/terraform/`](../../infra/terraform/).
 | [04a-concetti-rete-e-cluster.md](04a-concetti-rete-e-cluster.md) | Lezione 1: VCN, subnet, gateway, cluster e nodi spiegati semplice | Fatta |
 | [04b-terraform-come-si-lavora.md](04b-terraform-come-si-lavora.md) | Lezione 2: linguaggio, registry, ciclo fmt/validate/plan/apply | Fatta |
 | [04c-primo-progetto-terraform.md](04c-primo-progetto-terraform.md) | Lezione 3: provider, variabili e lettura di prova | Fatta |
+| [04d-vcn-primo-apply.md](04d-vcn-primo-apply.md) | Lezione 4: la VCN, il primo `apply` e lo state | In corso |
 
 La guida 02 (dominio e DNS) verrà scritta quando si comprerà il dominio, a infrastruttura finita.
 
