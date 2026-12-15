@@ -21,7 +21,10 @@ export const viaggio = (slug: string) => leggi<ViaggioPubblico>(`/pubblico/viagg
 
 export type EsitoIscrizione =
   | { ok: true; ricevuta: RicevutaIscrizione }
-  | { ok: false; errore: string; campi: Record<string, string> };
+  | { ok: false; errore: string; campi: Record<string, string>; motivo?: MotivoRifiuto };
+
+/** Rifiuti che il modulo spiega con un testo apposta, tradotto (gli altri: messaggio generico). */
+export type MotivoRifiuto = "troppe" | "gia-iscritto";
 
 export async function inviaIscrizione(dati: object): Promise<EsitoIscrizione> {
   const r = await fetch(`${API_URL}/pubblico/iscrizioni`, {
@@ -32,5 +35,10 @@ export async function inviaIscrizione(dati: object): Promise<EsitoIscrizione> {
   });
   const corpo = await r.json().catch(() => ({}));
   if (r.ok) return { ok: true, ricevuta: corpo };
-  return { ok: false, errore: corpo.errore ?? "Qualcosa è andato storto, riprova", campi: corpo.campi ?? {} };
+  return {
+    ok: false,
+    errore: corpo.errore ?? "Qualcosa è andato storto, riprova",
+    campi: corpo.campi ?? {},
+    motivo: corpo.motivo === "troppe" || corpo.motivo === "gia-iscritto" ? corpo.motivo : undefined,
+  };
 }

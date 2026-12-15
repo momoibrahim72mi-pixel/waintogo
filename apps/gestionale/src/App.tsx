@@ -10,7 +10,10 @@
 //
 // WEBAPP, per il telefono (barra in basso, installabile sulla schermata home):
 //   /webapp/...        vedi webapp/WebApp.tsx
+//
+// Tutto sta dentro <Accesso>: senza login si vede solo il modulo per entrare.
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
+import { Accesso, useAccesso } from "./Accesso";
 import { Conti } from "./pagine/Conti";
 import { Cruscotto } from "./pagine/Cruscotto";
 import { ElencoViaggi } from "./pagine/ElencoViaggi";
@@ -20,17 +23,20 @@ import { WebApp } from "./webapp/WebApp";
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* "/*" vuol dire "questo indirizzo e tutto quello che c'è sotto". */}
-        <Route path="/webapp/*" element={<WebApp />} />
-        <Route path="/*" element={<VersioneCompleta />} />
-      </Routes>
-    </BrowserRouter>
+    <Accesso>
+      <BrowserRouter>
+        <Routes>
+          {/* "/*" vuol dire "questo indirizzo e tutto quello che c'è sotto". */}
+          <Route path="/webapp/*" element={<WebApp />} />
+          <Route path="/*" element={<VersioneCompleta />} />
+        </Routes>
+      </BrowserRouter>
+    </Accesso>
   );
 }
 
 function VersioneCompleta() {
+  const { utente, esci } = useAccesso();
   return (
     <>
       <header className="intestazione">
@@ -47,6 +53,12 @@ function VersioneCompleta() {
         <Link to="/webapp" className="link-webapp">
           📱 App per telefono
         </Link>
+        <div className="utente-collegato">
+          {utente.nome}
+          <button type="button" className="pulsante leggero" onClick={esci}>
+            Esci
+          </button>
+        </div>
       </header>
       <main className="contenuto">
         <Routes>

@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "esempi": "tsx --env-file-if-exists=../../.env src/esempi.ts"
+    "esempi": "tsx --env-file-if-exists=../../.env src/esempi.ts",
+    "utenti": "tsx --env-file-if-exists=../../.env src/utenti.ts"
   },
   "dependencies": {
     "@waintogo/db": "workspace:*",

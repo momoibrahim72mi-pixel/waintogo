@@ -2,12 +2,14 @@
 // con la persona da contattare e quanto deve ancora pagare.
 import { type DaFare, GIORNI_SALDO } from "@waintogo/shared";
 import { Link } from "react-router";
+import { useAccesso } from "../Accesso";
 import { api } from "../api";
 import { formattaData, formattaEuro } from "../formato";
 import { Barra, Stato, Testata, useDati } from "./comuni";
 
 export function Oggi() {
   const { dati, ricarica } = useDati(api.cruscotto);
+  const { utente, esci } = useAccesso();
   const prossima = dati?.prossimePartenze[0];
   const totale = dati ? dati.daConfermare.length + dati.saldiDaSollecitare.length + dati.inAttesa.length : 0;
 
@@ -45,6 +47,14 @@ export function Oggi() {
         />
         <Gruppo titolo="Lista d'attesa" spiegazione="Da contattare se si libera un posto." voci={dati?.inAttesa ?? []} />
       </Stato>
+
+      {/* Uscire serve poco sul proprio telefono, ma è indispensabile se il telefono cambia mano. */}
+      <p className="wa-vuoto">
+        Collegato come {utente.nome} ·{" "}
+        <button type="button" className="wa-link" onClick={esci}>
+          Esci
+        </button>
+      </p>
     </>
   );
 }

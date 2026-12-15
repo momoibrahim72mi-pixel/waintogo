@@ -123,7 +123,7 @@ export async function conRifiuti<T>(reply: FastifyReply, operazione: () => Promi
   try {
     return await operazione();
   } catch (e) {
-    if (e instanceof Rifiutato) return conflitto(reply, e.message);
+    if (e instanceof Rifiutato) return conflitto(reply, e.message, [], e.motivo);
     throw e;
   }
 }

@@ -6,11 +6,12 @@
 | 2 | Database (Drizzle) e API dei viaggi, gestionale per creare e pubblicare viaggi | ✅ PR #2 |
 | 3 | **Concept v1**: partenze, sito pubblico con catalogo e richiesta di iscrizione, gestionale con cruscotto, iscritti e pagamenti manuali | ✅ PR #3 |
 | 3b | Webapp del gestionale per telefono, sotto `/webapp`, installabile | ✅ PR #4 |
-| 4 | Login e ruoli nel gestionale (indispensabile prima di metterlo online) | ⏳ prossima |
+| 4 | Login nel gestionale (indispensabile prima di metterlo online); i ruoli arriveranno quando servono | ✅ login con il controllo di sicurezza (PR di dicembre) |
 | 5 | Email automatiche: conferma della richiesta con i dati per bonifico/Revolut, conferma pagamento, promemoria del saldo | |
 | 6 | Conti nel gestionale: spese, saldo e margine per partenza (anticipata su richiesta di Mohamed) | ✅ PR #5 |
 | 3c | Sito ripensato per il telefono: una pagina sola sul prossimo viaggio, viaggi passati, cosa facciamo (parere di Mohamed) | ✅ PR #6 |
-| 3d | Sito in inglese e arabo (richiesta di Mohamed) | 🔄 questa PR |
+| 3d | Sito in inglese e arabo (richiesta di Mohamed) | ✅ PR #9 |
+| S1 | Controllo di sicurezza dell'applicazione: login, freni alle iscrizioni, intestazioni di sicurezza (richiesta di Mohamed) | 🔄 questa PR |
 
 La lista completa delle idee per il gestionale, in ordine di utilità, è in [concept.md](concept.md).
 
@@ -85,3 +86,14 @@ Tutto spiegato in [lingue.md](lingue.md); decisioni D28, D29, D30.
 - **Da fare**: rilettura dei testi arabi da una persona di madrelingua.
 
 > ⚠️ Il gestionale **non ha ancora il login** (arriva nella tappa 4): non va messo online prima di allora.
+
+## Controllo di sicurezza (S1) – cosa è stato fatto
+
+Tutto spiegato in [sicurezza.md](sicurezza.md); decisioni D31-D35.
+
+- **Login nel gestionale** (versione completa e webapp): email e password, sessioni nel database, cookie protetti, blocco dopo 5 tentativi sbagliati, pulsante "Esci". L'API è chiusa per default: senza login ogni rotta del gestionale risponde 401.
+- **Account dal terminale**: comando `utenti` (crea, elenco, password, elimina) con password generate. Nuove tabelle `utenti` e `sessioni` (migrazione `0003_accesso.sql`).
+- **Iscrizioni dal sito**: trappola per i programmi automatici, 5 invii ogni 10 minuti per IP, una richiesta per email e partenza, freno di 30 richieste all'ora; messaggi tradotti in inglese e arabo.
+- **Intestazioni di sicurezza** su sito (CSP con nonce) e gestionale (CSP senza script in linea), versioni dei server nascoste.
+- **Altro**: errori interni senza dettagli, CSV degli iscritti protetto dalle formule, IBAN solo nella ricevuta, `/api/pubblico` bloccato nel gestionale, porte di docker compose solo su localhost, dipendenza `esbuild` aggiornata, corpo delle richieste limitato a 100 KB, cookie oscurati nei log.
+- **Test**: 18 nuovi test dell'API (44 in tutto). Prova nel browser: login sbagliato e giusto, cruscotto, webapp ed "Esci" su nginx con la configurazione vera; sul sito invio, doppione (anche in arabo) e limite per IP, nessun errore di CSP; CSV con un nome "malevolo".

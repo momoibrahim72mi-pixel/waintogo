@@ -179,6 +179,8 @@ export const en: Dizionario = {
       privacy: "We need your consent to handle your request",
     },
     erroreGenerico: "Something went wrong, please try again",
+    troppeRichieste: "Too many requests from this connection. Please try again in a few minutes.",
+    giaIscritto: "There is already a request with this email for this departure. If you can't find your booking code, write to us.",
     inAttesaOcchiello: "You're on the waiting list",
     inAttesaTitolo: "We'll let you know as soon as a place frees up",
     ricevutaOcchiello: "Request received",
