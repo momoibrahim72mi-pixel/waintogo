@@ -1,6 +1,6 @@
 // I testi dei viaggi (titolo, descrizione, itinerario...) arrivano dal database, non dai
 // dizionari: li scrive l'organizzatore nel gestionale, in italiano. Le versioni inglese e
-// araba esistono solo se qualcuno le ha tradotte E approvate (vedi D31 in docs/decisioni.md);
+// araba esistono solo se qualcuno le ha tradotte E approvate (vedi D36 in docs/decisioni.md);
 // l'API manda al sito solo quelle, nel campo "traduzioni" di ogni viaggio.
 //
 // Qui si sceglie la versione da mostrare:

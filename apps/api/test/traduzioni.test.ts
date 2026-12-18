@@ -83,8 +83,8 @@ describe("traduzioni nel gestionale", () => {
 });
 
 describe("traduzioni sul sito pubblico", () => {
-  it("il sito riceve solo le traduzioni approvate e aggiornate", async () => {
-    const { viaggio: v } = await viaggioPubblicatoConPartenza();
+  it("il sito riceve solo le traduzioni approvate e aggiornate, le istruzioni di pagamento solo nella ricevuta", async () => {
+    const { viaggio: v, partenza } = await viaggioPubblicatoConPartenza();
     await chiedi("PUT", `/viaggi/${v.id}/traduzioni/en`, inglese);
     await chiedi("POST", `/viaggi/${v.id}/traduzioni/ar/automatica`);
 
@@ -99,6 +99,17 @@ describe("traduzioni sul sito pubblico", () => {
     expect(pagina.traduzioni.en.titolo).toBe("Iceland: fire & ice");
     const [nelCatalogo] = await chiedi("GET", "/pubblico/viaggi");
     expect(nelCatalogo.traduzioni.en.destinazione).toBe("Iceland");
+    // Le istruzioni di pagamento (IBAN) non stanno nella pagina, nemmeno tradotte (D34)...
+    expect(pagina.traduzioni.en).not.toHaveProperty("istruzioniPagamento");
+    expect(nelCatalogo.traduzioni.en).not.toHaveProperty("istruzioniPagamento");
+    // ...arrivano solo nella ricevuta di chi ha appena chiesto un posto.
+    const ricevuta = await chiedi(
+      "POST",
+      "/pubblico/iscrizioni",
+      { nome: "Amina", cognome: "Rossi", email: "amina@example.com", telefono: "+39 333 1234567", partenzaId: partenza.id, privacy: true },
+      201,
+    );
+    expect(ricevuta.istruzioniPagamentoTradotte).toEqual({ en: inglese.istruzioniPagamento });
 
     // Cambia l'italiano: la traduzione sparisce dal sito finché non si riapprova.
     await chiedi("PUT", `/viaggi/${v.id}`, { ...viaggioCompleto, sottotitolo: "Nuovo sottotitolo" });

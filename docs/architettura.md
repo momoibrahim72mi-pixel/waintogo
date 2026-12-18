@@ -52,14 +52,22 @@ Solo l'API importa `@waintogo/db`: gli altri non possono toccare il database nem
 |---|---|
 | `GET /pubblico/viaggi` | Viaggi pubblicati con le partenze prenotabili e il prezzo "da" (la home ne usa il più vicino come "prossimo viaggio") |
 | `GET /pubblico/viaggi-passati` | Viaggi già fatti, dal più recente: titolo, destinazione, foto, date. Niente prezzi né iscritti |
-| `GET /pubblico/viaggi/:slug` | La scheda completa di un viaggio, con itinerario e partenze |
-| `POST /pubblico/iscrizioni` | Richiesta di iscrizione dal sito; risponde con codice, stato e istruzioni di pagamento |
+| `GET /pubblico/viaggi/:slug` | La scheda completa di un viaggio, con itinerario e partenze (senza le istruzioni di pagamento, che arrivano solo nella ricevuta) |
+| `POST /pubblico/iscrizioni` | Richiesta di iscrizione dal sito; risponde con codice, stato e istruzioni di pagamento (in italiano e nelle traduzioni approvate) |
 
-**Rotte del gestionale** (ancora senza login, vedi tappa 4):
+**Rotte dell'accesso** (D31, spiegate in [sicurezza.md](sicurezza.md)):
 
 | Metodo e indirizzo | Cosa fa |
 |---|---|
-| `GET /health` | Controllo di salute |
+| `GET /health` | Controllo di salute (aperta, la usa Kubernetes) |
+| `POST /accesso/login` | `{ email, password }` → imposta il cookie di sessione e risponde con l'utente |
+| `POST /accesso/logout` | Chiude la sessione di questo dispositivo |
+| `GET /accesso/io` | L'utente collegato, oppure 401 |
+
+**Rotte del gestionale**: vogliono tutte il login. Senza una sessione valida rispondono `401` (D33).
+
+| Metodo e indirizzo | Cosa fa |
+|---|---|
 | `GET /cruscotto` | Prossime partenze e cose da fare |
 | `GET /viaggi` | Elenco dei viaggi, con le loro partenze |
 | `GET /viaggi/:id` | Un viaggio con itinerario e partenze |
@@ -94,6 +102,8 @@ Le risposte di errore hanno sempre `errore` (il messaggio), più `campi` per i d
 Dentro l'API il codice è diviso in tre livelli:
 - `server.ts` legge la configurazione, migra il database e avvia;
 - `app.ts` costruisce l'app con le rotte (i test la usano senza avviare il server);
+- `accesso/` contiene il login: `protezione.ts` è il "guardiano" che controlla la sessione prima di ogni rotta, `password.ts` l'hash delle password, `archivio.ts` utenti e sessioni;
+- `utenti.ts` è il comando da terminale per creare gli account (D32);
 - per ogni argomento (`viaggi/`, `partenze/`, `iscrizioni/`, `pubblico/`, `cruscotto/`) c'è un `rotte.ts` che riceve le richieste e controlla i dati, e un `archivio.ts` che legge e scrive nel database. `partenze/calcoli.ts` calcola posti liberi e "garantita".
 
 ### Perché l'API è separata
@@ -125,7 +135,9 @@ La webapp è una **PWA** (Progressive Web App): un sito che il telefono può ins
 
 Il gestionale chiama sempre indirizzi relativi come `/api/health`.
 - **In sviluppo** (`pnpm dev`) il server di Vite gira queste chiamate a `http://localhost:3001` (vedi `apps/gestionale/vite.config.ts`).
-- **Nei container** nginx gira `/api/...` al servizio `api` sulla porta 3001 (vedi `apps/gestionale/nginx.conf`). Il nome `api` funziona sia in docker compose sia in Kubernetes, dove sarà il nome del Service.
+- **Nei container** nginx gira `/api/...` al servizio `api` sulla porta 3001 (vedi `apps/gestionale/nginx.conf`). Il nome `api` funziona sia in docker compose sia in Kubernetes, dove sarà il nome del Service. Fanno eccezione le rotte `/api/pubblico/...`, che nginx blocca: servono solo al sito (D34).
+
+Siccome gestionale e API rispondono dallo stesso indirizzo, il cookie di sessione è "dello stesso sito" e non serve configurare il CORS.
 
 Così il codice del gestionale è identico in ogni ambiente.
 

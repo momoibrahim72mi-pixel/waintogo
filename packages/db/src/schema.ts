@@ -157,7 +157,7 @@ export const spese = pgTable(
 
 /**
  * La traduzione dei testi di un viaggio in una lingua (inglese o arabo). Una riga per
- * viaggio e lingua. Spiegazione completa in packages/shared/src/traduzione.ts e D31.
+ * viaggio e lingua. Spiegazione completa in packages/shared/src/traduzione.ts e D36.
  */
 export const traduzioniViaggi = pgTable(
   "traduzioni_viaggi",
@@ -207,4 +207,42 @@ export const pagamentiRelazioni = relations(pagamenti, ({ one }) => ({
 }));
 export const speseRelazioni = relations(spese, ({ one }) => ({
   partenza: one(partenze, { fields: [spese.partenzaId], references: [partenze.id] }),
+}));
+
+// --- Accesso al gestionale (vedi docs/sicurezza.md) ---
+
+/**
+ * Le persone che possono entrare nel gestionale (gli organizzatori).
+ * Chi si iscrive ai viaggi NON è qui: non ha un account (D17).
+ * La password non si salva mai: si salva solo il suo "hash" scrypt, da cui non si torna indietro.
+ */
+export const utenti = pgTable("utenti", {
+  ...colonneComuni,
+  // Sempre in minuscolo, così "Mario@x.it" e "mario@x.it" sono la stessa persona.
+  email: text("email").notNull().unique(),
+  nome: text("nome").notNull(),
+  hashPassword: text("hash_password").notNull(),
+});
+
+/**
+ * Le sessioni aperte: una riga per ogni dispositivo che ha fatto il login.
+ * Il browser tiene un codice casuale in un cookie; qui salviamo solo l'hash SHA-256 di quel
+ * codice (id). Così, anche se qualcuno leggesse questa tabella, non potrebbe usare le sessioni.
+ * Cancellare una riga = buttare fuori quel dispositivo.
+ */
+export const sessioni = pgTable(
+  "sessioni",
+  {
+    id: text("id").primaryKey(),
+    utenteId: uuid("utente_id")
+      .notNull()
+      .references(() => utenti.id, { onDelete: "cascade" }),
+    creatoIl: timestamp("creato_il", { withTimezone: true }).notNull().defaultNow(),
+    scadeIl: timestamp("scade_il", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("sessioni_utente_idx").on(t.utenteId)],
+);
+
+export const sessioniRelazioni = relations(sessioni, ({ one }) => ({
+  utente: one(utenti, { fields: [sessioni.utenteId], references: [utenti.id] }),
 }));

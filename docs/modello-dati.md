@@ -178,7 +178,7 @@ I soldi che **escono**: costi di una partenza (voli, hotel, guide...) o spese ge
 
 ## traduzioni_viaggi ✅
 
-La versione **inglese** e **araba** dei testi di un viaggio, per il sito. Una riga per viaggio e lingua (vincolo unico `traduzione_viaggio_lingua`). Come si usano: [lingue.md](lingue.md) e D31.
+La versione **inglese** e **araba** dei testi di un viaggio, per il sito. Una riga per viaggio e lingua (vincolo unico `traduzione_viaggio_lingua`). Come si usano: [lingue.md](lingue.md) e D36.
 
 | Colonna | Tipo | Note |
 |---|---|---|
@@ -212,10 +212,34 @@ Il mese di un movimento è quello della sua data (data del pagamento o della spe
 
 ---
 
+## utenti ✅
+
+Le persone che entrano nel gestionale (gli organizzatori). Chi si iscrive ai viaggi **non** è qui: non ha un account (D17). Si creano solo dal terminale (D32).
+
+| Colonna | Tipo | Note |
+|---|---|---|
+| `email` | text, unica | sempre in minuscolo |
+| `nome` | text | mostrato in alto nel gestionale |
+| `hash_password` | text | `scrypt$N$r$p$sale$hash`: la password non si salva mai, solo la sua impronta (vedi [sicurezza.md](sicurezza.md)) |
+
+## sessioni ✅
+
+Una riga per ogni dispositivo che ha fatto il login (D31). Cancellare la riga = buttare fuori quel dispositivo.
+
+| Colonna | Tipo | Note |
+|---|---|---|
+| `id` | text, chiave | hash SHA-256 del token che sta nel cookie del browser (il token vero non si salva) |
+| `utente_id` | uuid → utenti | `onDelete cascade`: eliminare un utente chiude le sue sessioni |
+| `scade_il` | timestamptz | 30 giorni dopo il login; le sessioni scadute si cancellano al login successivo |
+
+Migrazione: `0003_accesso.sql`.
+
+---
+
 ## In progetto
 
-### utenti
-Gli organizzatori che entrano nel gestionale, con un **ruolo** (`admin`, `organizzatore`, `coordinatore`) e la password salvata cifrata, mai in chiaro.
+### ruoli degli utenti
+Una colonna `ruolo` (`admin`, `organizzatore`, `coordinatore`) quando il gestionale lo useranno anche persone che non devono vedere tutto (per esempio i conti).
 
 ### immagini
 Le foto del viaggio: il file sta su Object Storage, nel database c'è solo il percorso.

@@ -324,3 +324,7 @@ html { scroll-behavior: smooth; }
 :lang(ar) [lang="it"] { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 /* Il codice di prenotazione dentro una frase non va spezzato a metà ("WTG-" e "4HWWJ5"). */
 .senza-a-capo { white-space: nowrap; }
+
+/* La "trappola" per i programmi automatici nel modulo di iscrizione (vedi azioni.ts):
+   esiste nella pagina ma sta fuori dallo schermo, quindi le persone non la vedono. */
+.trappola { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }

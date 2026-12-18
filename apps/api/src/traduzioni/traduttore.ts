@@ -1,7 +1,7 @@
 // Il servizio di TRADUZIONE AUTOMATICA (facoltativo).
 //
 // Il modo normale di tradurre un viaggio è: Claude prepara la traduzione in chat e la si
-// incolla nel gestionale ("Incolla traduzione"), poi la si approva (vedi D31).
+// incolla nel gestionale ("Incolla traduzione"), poi la si approva (vedi D36).
 // In più il gestionale ha un pulsante "Traduci automaticamente", che funziona solo se qui
 // è configurato un servizio. Si sceglie con le variabili d'ambiente dell'API:
 //

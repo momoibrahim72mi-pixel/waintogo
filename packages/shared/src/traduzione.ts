@@ -1,6 +1,6 @@
 // TRADUZIONI dei testi di un viaggio (inglese e arabo) per il sito pubblico.
 //
-// Come funziona (vedi D31 in docs/decisioni.md):
+// Come funziona (vedi D36 in docs/decisioni.md):
 //   1. nel gestionale si preme "Traduci": un servizio automatico propone una traduzione,
 //      che viene salvata come BOZZA ("da rivedere");
 //   2. l'organizzatore la rilegge, la corregge se serve e preme "Approva";
@@ -76,6 +76,13 @@ export type TestiDaTradurre = Pick<
   | "istruzioniPagamento"
   | "tappe"
 >;
+
+/**
+ * I testi tradotti come li riceve il sito con l'elenco dei viaggi: senza le istruzioni di
+ * pagamento, che (come in italiano) si vedono solo nella ricevuta di chi ha appena chiesto un
+ * posto (vedi D34 e inPubblico() nell'API).
+ */
+export type TestiTradottiPubblici = Omit<TestiTradotti, "istruzioniPagamento">;
 
 /** Una traduzione come la restituisce l'API al gestionale. */
 export type Traduzione = {

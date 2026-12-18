@@ -18,6 +18,12 @@ import type {
   ViaggioInput,
 } from "@waintogo/shared";
 
+/** L'evento che segnala "non sei più collegato" (vedi Accesso.tsx). */
+export const SESSIONE_SCADUTA = "waintogo:sessione-scaduta";
+
+/** Chi ha fatto il login. */
+export type Utente = { id: string; email: string; nome: string };
+
 /** Un errore restituito dall'API, con i dettagli per mostrarlo nella pagina. */
 export class ErroreApi extends Error {
   constructor(
@@ -43,6 +49,11 @@ async function chiama<T>(metodo: string, percorso: string, corpo?: unknown): Pro
   } catch {
     throw new ErroreApi(0, "Non riesco a contattare l'API. È avviata?");
   }
+  // 401 = la sessione non c'è o è scaduta: avvisiamo la schermata di accesso (Accesso.tsx),
+  // che mostra di nuovo il modulo di login al posto della pagina.
+  if (risposta.status === 401 && percorso !== "/accesso/login") {
+    window.dispatchEvent(new Event(SESSIONE_SCADUTA));
+  }
   if (risposta.status === 204) return undefined as T;
   const dati = await risposta.json().catch(() => ({}));
   if (!risposta.ok) {
@@ -64,6 +75,11 @@ export type DettaglioPartenza = Partenza & {
 export type StatoTraduzioni = { automatica: string | null; traduzioni: Traduzione[] };
 
 export const api = {
+  // Il cookie di sessione lo gestisce il browser da solo: il JavaScript non lo vede mai (HttpOnly).
+  login: (email: string, password: string) => chiama<Utente>("POST", "/accesso/login", { email, password }),
+  logout: () => chiama<void>("POST", "/accesso/logout"),
+  io: () => chiama<Utente>("GET", "/accesso/io"),
+
   cruscotto: () => chiama<Cruscotto>("GET", "/cruscotto"),
 
   elencoViaggi: () => chiama<Viaggio[]>("GET", "/viaggi"),

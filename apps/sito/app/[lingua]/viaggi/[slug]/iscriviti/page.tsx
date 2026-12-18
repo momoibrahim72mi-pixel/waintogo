@@ -45,11 +45,9 @@ export default async function Iscriviti({ params, searchParams }: Props) {
             <ModuloIscrizione
               lingua={lingua}
               testi={t.modulo}
-              // Titolo e istruzioni di pagamento nella lingua della pagina, se tradotti: la
-              // ricevuta dell'API li ha sempre in italiano.
-              viaggioTradotto={
-                v.linguaTesti === lingua ? { titolo: v.titolo, istruzioniPagamento: v.istruzioniPagamento } : null
-              }
+              // Il titolo nella lingua della pagina, se tradotto: la ricevuta dell'API ce l'ha in
+              // italiano. Le istruzioni di pagamento tradotte arrivano invece con la ricevuta.
+              titoloTradotto={v.linguaTesti === lingua ? v.titolo : null}
               partenze={v.partenze.map((p) => ({
                 id: p.id,
                 testo: `${intervallo(lingua, p.dataInizio, p.dataFine)} · ${prezzo(lingua, p.prezzoCentesimi)}${p.postiLiberi <= 0 ? ` · ${t.iscrizione.opzioneListaAttesa}` : ""}`,

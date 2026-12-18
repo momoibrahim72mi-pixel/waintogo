@@ -19,8 +19,8 @@ type Props = {
   testi: TestiModulo;
   partenze: { id: string; testo: string }[];
   partenzaScelta: string;
-  /** Titolo e istruzioni tradotti (se la pagina non è in italiano e la traduzione c'è), altrimenti null. */
-  viaggioTradotto: { titolo: string; istruzioniPagamento: string } | null;
+  /** Il titolo tradotto (se la pagina non è in italiano e la traduzione c'è), altrimenti null. */
+  titoloTradotto: string | null;
 };
 
 /**
@@ -35,16 +35,17 @@ function riempi(testo: string, pezzi: Record<string, ReactNode>) {
   ));
 }
 
-export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta, viaggioTradotto }: Props) {
+export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta, titoloTradotto }: Props) {
   const [esito, invia, inCorso] = useActionState<Stato, FormData>(richiediPosto, null);
 
   if (esito?.ok) {
     const r = esito.ricevuta;
     const inAttesa = r.stato === "lista_attesa";
     // Se c'è la traduzione usiamo quella; la lingua dei testi serve per lang/dir.
-    const titolo = viaggioTradotto?.titolo ?? r.viaggio;
-    const istruzioni = viaggioTradotto?.istruzioniPagamento || r.istruzioniPagamento;
-    const linguaTesti = viaggioTradotto || lingua === "it" ? undefined : "it";
+    const titolo = titoloTradotto ?? r.viaggio;
+    const tradotte = lingua === "it" ? undefined : r.istruzioniPagamentoTradotte[lingua];
+    const istruzioni = tradotte || r.istruzioniPagamento;
+    const linguaTesti = titoloTradotto || lingua === "it" ? undefined : "it";
     return (
       <div className="conferma" role="status">
         <p className="occhiello">{inAttesa ? testi.inAttesaOcchiello : testi.ricevutaOcchiello}</p>
@@ -105,6 +106,8 @@ export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta, viag
   const avviso = () => {
     if (!esito || esito.ok) return null;
     if (esito.errore === "Dati non validi") return testi.controllaCampi;
+    if (esito.motivo === "troppe") return testi.troppeRichieste;
+    if (esito.motivo === "gia-iscritto") return testi.giaIscritto;
     return lingua === "it" ? esito.errore : testi.erroreGenerico;
   };
 
@@ -166,6 +169,12 @@ export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta, viag
           </label>
         </div>
         {errore("privacy")}
+      </div>
+      {/* La trappola per i programmi automatici (vedi azioni.ts): fuori dallo schermo, saltata dal
+          tasto Tab e nascosta ai lettori di schermo, quindi nessuna persona la compila. */}
+      <div className="trappola" aria-hidden="true">
+        <label htmlFor="sito_web">Sito web</label>
+        <input id="sito_web" name="sito_web" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="largo">
         <button type="submit" className="pulsante" disabled={inCorso}>

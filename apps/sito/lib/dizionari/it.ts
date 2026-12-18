@@ -197,6 +197,8 @@ export const it = {
       privacy: "Serve il consenso per gestire la tua richiesta",
     },
     erroreGenerico: "Qualcosa è andato storto, riprova",
+    troppeRichieste: "Troppe richieste da questa connessione. Riprova tra qualche minuto.",
+    giaIscritto: "C'è già una richiesta con questa email per questa partenza. Se non trovi il codice di prenotazione, scrivici.",
     // Ricevuta (dopo l'invio)
     inAttesaOcchiello: "Sei in lista d'attesa",
     inAttesaTitolo: "Ti avvisiamo appena si libera un posto",

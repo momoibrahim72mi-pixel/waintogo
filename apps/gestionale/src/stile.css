@@ -174,3 +174,11 @@ h3 { font-size: 1rem; margin: 1rem 0 0.75rem; }
 .riga-confronto input, .riga-confronto textarea { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--bordo); border-radius: 8px; width: 100%; }
 .incolla { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; padding: 0.6rem; border: 1px solid var(--bordo); border-radius: 8px; margin-bottom: 0.75rem; }
 @media (max-width: 700px) { .riga-confronto { grid-template-columns: minmax(0, 1fr); } }
+/* Schermata di accesso (Accesso.tsx): un riquadro al centro, comodo anche sul telefono. */
+.accesso { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.accesso-modulo { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 1rem; }
+.accesso-modulo h1 { margin: 0 0 0.5rem; font-size: 1.3rem; }
+.accesso-modulo h1 span { color: var(--tenue); font-weight: 400; }
+.accesso-modulo input { font-size: 16px; } /* 16px: sotto, l'iPhone ingrandisce la pagina quando tocchi il campo */
+.accesso-attesa { padding: 2rem; color: var(--tenue); text-align: center; }
+.utente-collegato { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; color: var(--tenue); }

@@ -1,4 +1,4 @@
--- Traduzioni dei viaggi in inglese e arabo (vedi D31 in docs/decisioni.md):
+-- Traduzioni dei viaggi in inglese e arabo (vedi D36 in docs/decisioni.md):
 -- una riga per viaggio e lingua, con i testi in jsonb, lo stato e l'impronta dell'italiano.
 CREATE TYPE "public"."lingua_traduzione" AS ENUM('en', 'ar');--> statement-breakpoint
 CREATE TYPE "public"."stato_traduzione" AS ENUM('da_rivedere', 'approvata');--> statement-breakpoint

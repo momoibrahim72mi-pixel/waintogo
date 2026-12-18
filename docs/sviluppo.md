@@ -60,6 +60,20 @@ Crea 4 viaggi pubblicati con partenze future (Islanda, Marocco, Giappone, Algarv
 docker compose exec api node dist/esempi.js
 ```
 
+## Il primo accesso al gestionale
+
+Il gestionale vuole il login (D31). Al primo avvio non esiste nessun account: crealo con il comando `utenti`, che genera la password e la mostra una volta sola.
+
+```bash
+pnpm --filter @waintogo/api utenti crea mohamed@esempio.it "Mohamed"
+# con docker compose:
+docker compose exec api node dist/utenti.js crea mohamed@esempio.it "Mohamed"
+```
+
+Poi apri il gestionale ed entra con quell'email e quella password. Gli altri comandi (`elenco`, `password`, `elimina`) sono in [sicurezza.md](sicurezza.md#creare-e-gestire-gli-account).
+
+Il cookie di sessione è `Secure`: il browser lo accetta su `http://localhost`, ma non se apri il gestionale da un altro dispositivo con `http://192.168...`. Usa `localhost`.
+
 ## Cosa provare
 
 1. Apri il **sito dal telefono** (o con gli strumenti per sviluppatori del browser in modalità telefono): la home mostra il prossimo viaggio, il menu ☰ in alto a destra porta alle sezioni. Premi "Prenota il tuo posto". Alla fine ricevi un codice come `WTG-7KQ3PA` e le istruzioni di pagamento.
@@ -83,6 +97,8 @@ docker compose up db -d   # i test dell'API hanno bisogno di Postgres
 pnpm test
 ```
 
+I test entrano nel gestionale come un "organizzatore di prova" creato in automatico (`apps/api/test/aiuti.ts`). I test della sicurezza (login, rotte chiuse, CSRF, iscrizioni doppie...) sono in `apps/api/test/sicurezza.test.ts`.
+
 I test dell'API usano un database **separato**, `waintogo_test`, creato in automatico: i dati che usi in sviluppo non vengono toccati. I test sono in `apps/api/test/` e `packages/shared/src/*.test.ts`.
 
 ## Comandi
@@ -96,6 +112,8 @@ I test dell'API usano un database **separato**, `waintogo_test`, creato in autom
 | `pnpm test` | Esegue tutti i test |
 | `pnpm --filter @waintogo/db genera-migrazione --name <nome>` | Crea una migrazione dopo aver cambiato lo schema (vedi [modello-dati.md](modello-dati.md)) |
 | `pnpm --filter @waintogo/api esempi` | Riempie il database di sviluppo con viaggi di esempio, se è vuoto |
+| `pnpm --filter @waintogo/api utenti crea <email> "<nome>"` | Crea un account del gestionale con una password generata (anche `elenco`, `password <email>`, `elimina <email>`) |
+| `pnpm audit` | Cerca difetti di sicurezza noti nelle dipendenze |
 | `docker build -f apps/api/Dockerfile .` | Costruisce l'immagine di una app (dalla radice del repo) |
 
 ## Struttura dei file
@@ -143,4 +161,6 @@ Senza queste variabili tutto funziona lo stesso: le traduzioni si incollano a ma
 - **I test dell'API falliscono con `ECONNREFUSED`**: Postgres non è acceso. Avvialo con `docker compose up db -d`.
 - **`Cannot find module '@waintogo/shared'`**: i pacchetti condivisi non sono compilati. Lancia `pnpm build` una volta (con `pnpm dev` e `pnpm test` succede da solo).
 - **Il sito dice "Non riesco a caricare i viaggi"**: l'API non risponde all'indirizzo `API_URL` (in sviluppo `http://localhost:3001`). Controlla che sia accesa.
+- **Il gestionale torna sempre al login**: il cookie non viene salvato. Apri il gestionale da `http://localhost` (non dall'IP del computer) oppure, nel cluster, da `https://`.
+- **"Troppi tentativi sbagliati"**: dopo 5 password sbagliate in 15 minuti l'email è bloccata per 15 minuti. Aspetta, oppure riavvia l'API (i contatori sono in memoria).
 - **Il sito è vuoto**: non ci sono viaggi pubblicati. Pubblicane uno dal gestionale o lancia i dati di esempio.

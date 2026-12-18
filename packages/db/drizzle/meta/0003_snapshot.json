@@ -1,5 +1,5 @@
 {
-  "id": "72344391-b99a-4cd3-af51-739276addce5",
+  "id": "6240f323-86dd-4208-9e3f-34ec77120510",
   "prevId": "e3600608-ce65-465e-bffb-e23f4b4f9c14",
   "version": "7",
   "dialect": "postgresql",
@@ -328,6 +328,74 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.sessioni": {
+      "name": "sessioni",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "utente_id": {
+          "name": "utente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creato_il": {
+          "name": "creato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "scade_il": {
+          "name": "scade_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessioni_utente_idx": {
+          "name": "sessioni_utente_idx",
+          "columns": [
+            {
+              "expression": "utente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessioni_utente_id_utenti_id_fk": {
+          "name": "sessioni_utente_id_utenti_id_fk",
+          "tableFrom": "sessioni",
+          "tableTo": "utenti",
+          "columnsFrom": [
+            "utente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.spese": {
       "name": "spese",
       "schema": "",
@@ -541,8 +609,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.traduzioni_viaggi": {
-      "name": "traduzioni_viaggi",
+    "public.utenti": {
+      "name": "utenti",
       "schema": "",
       "columns": {
         "id": {
@@ -566,70 +634,34 @@
           "notNull": true,
           "default": "now()"
         },
-        "viaggio_id": {
-          "name": "viaggio_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "lingua": {
-          "name": "lingua",
-          "type": "lingua_traduzione",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "testi": {
-          "name": "testi",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stato": {
-          "name": "stato",
-          "type": "stato_traduzione",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'da_rivedere'"
-        },
-        "impronta_originale": {
-          "name": "impronta_originale",
+        "email": {
+          "name": "email",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "approvata_il": {
-          "name": "approvata_il",
-          "type": "timestamp with time zone",
+        "nome": {
+          "name": "nome",
+          "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "hash_password": {
+          "name": "hash_password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "traduzioni_viaggi_viaggio_id_viaggi_id_fk": {
-          "name": "traduzioni_viaggi_viaggio_id_viaggi_id_fk",
-          "tableFrom": "traduzioni_viaggi",
-          "tableTo": "viaggi",
-          "columnsFrom": [
-            "viaggio_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "traduzione_viaggio_lingua": {
-          "name": "traduzione_viaggio_lingua",
+        "utenti_email_unique": {
+          "name": "utenti_email_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "viaggio_id",
-            "lingua"
+            "email"
           ]
         }
       },
@@ -808,14 +840,6 @@
         "altro"
       ]
     },
-    "public.lingua_traduzione": {
-      "name": "lingua_traduzione",
-      "schema": "public",
-      "values": [
-        "en",
-        "ar"
-      ]
-    },
     "public.livello_viaggio": {
       "name": "livello_viaggio",
       "schema": "public",
@@ -843,14 +867,6 @@
         "confermata",
         "lista_attesa",
         "annullata"
-      ]
-    },
-    "public.stato_traduzione": {
-      "name": "stato_traduzione",
-      "schema": "public",
-      "values": [
-        "da_rivedere",
-        "approvata"
       ]
     },
     "public.stato_viaggio": {

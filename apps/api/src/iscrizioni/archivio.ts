@@ -6,7 +6,7 @@
 // e quando conta i posti vede già l'iscrizione della prima.
 import { iscrizioni, pagamenti, partenze, type Db } from "@waintogo/db";
 import type { IscrizioneInput, PagamentoInput, StatoIscrizione } from "@waintogo/shared";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, ne } from "drizzle-orm";
 import { randomInt } from "node:crypto";
 import { Rifiutato } from "../http.js";
 import { OCCUPANO_POSTO } from "../partenze/calcoli.js";
@@ -28,11 +28,32 @@ async function bloccaEContaPosti(tx: Transazione, partenzaId: string) {
 /**
  * Crea un'iscrizione. Se ci sono posti è una "richiesta" (il posto è tenuto),
  * altrimenti finisce in "lista_attesa".
+ *
+ * unaPerEmail (per le richieste dal sito): rifiuta una seconda richiesta attiva con la stessa
+ * email sulla stessa partenza. Ogni richiesta occupa un posto (D15): senza questo controllo
+ * qualcuno potrebbe riempire una partenza inviando il modulo molte volte.
+ * Il controllo sta DOPO il blocco della partenza, così due invii contemporanei non passano entrambi.
  */
-export async function creaIscrizione(db: Db, partenzaId: string, dati: IscrizioneInput) {
+export async function creaIscrizione(db: Db, partenzaId: string, dati: IscrizioneInput, { unaPerEmail = false } = {}) {
   return db.transaction(async (tx) => {
     const { partenza, liberi } = await bloccaEContaPosti(tx, partenzaId);
     if (partenza.annullata) throw new Rifiutato("Questa partenza è stata annullata");
+    if (unaPerEmail) {
+      const doppione = await tx.query.iscrizioni.findFirst({
+        where: and(
+          eq(iscrizioni.partenzaId, partenzaId),
+          eq(iscrizioni.email, dati.email.toLowerCase()),
+          ne(iscrizioni.stato, "annullata"),
+        ),
+        columns: { id: true },
+      });
+      if (doppione) {
+        throw new Rifiutato(
+          "C'è già una richiesta con questa email per questa partenza. Se non trovi il codice di prenotazione, scrivici.",
+          "gia-iscritto",
+        );
+      }
+    }
     const stato: StatoIscrizione = liberi > 0 ? "richiesta" : "lista_attesa";
     const [nuova] = await tx
       .insert(iscrizioni)

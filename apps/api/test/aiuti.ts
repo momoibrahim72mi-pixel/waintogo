@@ -2,6 +2,8 @@
 import { creaDb } from "@waintogo/db";
 import { sql } from "drizzle-orm";
 import { expect } from "vitest";
+import * as accesso from "../src/accesso/archivio.js";
+import { COOKIE_SESSIONE } from "../src/accesso/rotte.js";
 import { creaApp } from "../src/app.js";
 import { traduttoreFinto } from "../src/traduzioni/traduttore.js";
 import { URL_TEST } from "./preparazione.js";
@@ -11,6 +13,12 @@ export const { db, chiudi } = creaDb(URL_TEST);
 export const OGGI = "2026-11-09";
 // Il traduttore finto ("[en] testo"): i test non chiamano mai servizi veri su internet.
 export const app = creaApp({ db, oggi: () => OGGI, traduttore: traduttoreFinto });
+
+// Le rotte del gestionale vogliono il login: i test entrano come un organizzatore di prova.
+export const EMAIL_PROVA = "organizzatore@esempio.it";
+export const PASSWORD_PROVA = "una-password-di-prova-lunga";
+const utenteProva = await accesso.salvaUtente(db, EMAIL_PROVA, "Organizzatore di prova", PASSWORD_PROVA);
+export const cookieProva = { [COOKIE_SESSIONE]: await accesso.apriSessione(db, utenteProva) };
 
 export async function svuota() {
   // CASCADE svuota anche le tabelle collegate: tappe, partenze, iscrizioni, pagamenti, spese.
@@ -55,7 +63,7 @@ export const persona = (n = 1) => ({
 
 /** Fa una richiesta all'app e controlla il codice di risposta. */
 export async function chiedi(metodo: "GET" | "POST" | "PUT" | "DELETE", url: string, corpo?: object, atteso = 200) {
-  const r = await app.inject({ method: metodo, url, payload: corpo });
+  const r = await app.inject({ method: metodo, url, payload: corpo, cookies: cookieProva });
   expect(r.statusCode, r.body).toBe(atteso);
   return r.statusCode === 204 ? null : r.json();
 }

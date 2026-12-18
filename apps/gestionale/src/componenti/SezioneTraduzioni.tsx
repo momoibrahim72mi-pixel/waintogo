@@ -1,6 +1,6 @@
 // La sezione "Traduzioni" nella scheda di un viaggio: inglese e arabo per il sito.
 //
-// Il giro normale (vedi D31 e docs/lingue.md):
+// Il giro normale (vedi D36 e docs/lingue.md):
 //   1. "Copia il testo per la traduzione": copia i testi italiani, pronti da mandare a Claude;
 //   2. Claude risponde con un blocco { "en": {...}, "ar": {...} };
 //   3. "Incolla la traduzione": si incolla il blocco, le due lingue diventano BOZZE;

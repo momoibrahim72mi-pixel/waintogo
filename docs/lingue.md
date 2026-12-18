@@ -2,7 +2,7 @@
 
 Il sito pubblico si legge in **italiano**, **inglese** e **arabo**. Il gestionale resta in italiano.
 Qui c'è come funziona, come si cambia un testo e come si aggiungerebbe un'altra lingua.
-Le scelte e i motivi sono in [decisioni.md](decisioni.md) (D28, D29, D30, D31).
+Le scelte e i motivi sono in [decisioni.md](decisioni.md) (D28, D29, D30, D36).
 
 ## Cosa vede il visitatore
 
@@ -71,7 +71,7 @@ Non c'è nessuna libreria di traduzione: tre file di testi e qualche funzione ba
 
 ## I testi dei viaggi: come si traducono
 
-Titolo, descrizione, itinerario, cosa è incluso e istruzioni di pagamento li scrivi nel gestionale, in italiano. Le versioni inglese e araba si fanno così (decisione D31):
+Titolo, descrizione, itinerario, cosa è incluso e istruzioni di pagamento li scrivi nel gestionale, in italiano. Le versioni inglese e araba si fanno così (decisione D36):
 
 1. Nel gestionale apri il viaggio e scendi a **"Traduzioni per il sito"**.
 2. Premi **"Copia il testo per la traduzione"**: copia i testi italiani, con una riga di istruzioni.
