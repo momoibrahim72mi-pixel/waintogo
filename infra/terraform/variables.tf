@@ -11,3 +11,8 @@ variable "compartment_ocid" {
   description = "Compartimento dove si lavora"
   type        = string
 }
+variable "vcn_cidr_blocks" {
+  description = "Lista blocco CIDR"
+  type        = list(string)
+  default     = ["10.0.0.0/16"]
+}
