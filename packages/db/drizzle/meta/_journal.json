@@ -29,6 +29,13 @@
       "when": 1797331699263,
       "tag": "0003_accesso",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797608735106,
+      "tag": "0004_traduzioni",
+      "breakpoints": true
     }
   ]
 }

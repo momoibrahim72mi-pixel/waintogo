@@ -5,12 +5,14 @@ import { expect } from "vitest";
 import * as accesso from "../src/accesso/archivio.js";
 import { COOKIE_SESSIONE } from "../src/accesso/rotte.js";
 import { creaApp } from "../src/app.js";
+import { traduttoreFinto } from "../src/traduzioni/traduttore.js";
 import { URL_TEST } from "./preparazione.js";
 
 export const { db, chiudi } = creaDb(URL_TEST);
 // "Oggi" fisso: i test danno lo stesso risultato in qualunque giorno vengano eseguiti.
 export const OGGI = "2026-11-09";
-export const app = creaApp({ db, oggi: () => OGGI });
+// Il traduttore finto ("[en] testo"): i test non chiamano mai servizi veri su internet.
+export const app = creaApp({ db, oggi: () => OGGI, traduttore: traduttoreFinto });
 
 // Le rotte del gestionale vogliono il login: i test entrano come un organizzatore di prova.
 export const EMAIL_PROVA = "organizzatore@esempio.it";

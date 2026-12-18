@@ -53,7 +53,7 @@ Solo l'API importa `@waintogo/db`: gli altri non possono toccare il database nem
 | `GET /pubblico/viaggi` | Viaggi pubblicati con le partenze prenotabili e il prezzo "da" (la home ne usa il più vicino come "prossimo viaggio") |
 | `GET /pubblico/viaggi-passati` | Viaggi già fatti, dal più recente: titolo, destinazione, foto, date. Niente prezzi né iscritti |
 | `GET /pubblico/viaggi/:slug` | La scheda completa di un viaggio, con itinerario e partenze (senza le istruzioni di pagamento, che arrivano solo nella ricevuta) |
-| `POST /pubblico/iscrizioni` | Richiesta di iscrizione dal sito; risponde con codice, stato e istruzioni di pagamento |
+| `POST /pubblico/iscrizioni` | Richiesta di iscrizione dal sito; risponde con codice, stato e istruzioni di pagamento (in italiano e nelle traduzioni approvate) |
 
 **Rotte dell'accesso** (D31, spiegate in [sicurezza.md](sicurezza.md)):
 
@@ -76,6 +76,10 @@ Solo l'API importa `@waintogo/db`: gli altri non possono toccare il database nem
 | `POST /viaggi/:id/pubblica` | Pubblica, solo se il viaggio è completo |
 | `POST /viaggi/:id/ritira` | Riporta un viaggio pubblicato in bozza |
 | `DELETE /viaggi/:id` | Elimina, solo le bozze senza partenze |
+| `GET /viaggi/:id/traduzioni` | Le traduzioni inglese e araba, con il loro stato, e se c'è un traduttore automatico |
+| `PUT /viaggi/:id/traduzioni/:lingua` | Salva una traduzione (incollata o corretta) come bozza da rivedere |
+| `POST /viaggi/:id/traduzioni/:lingua/automatica` | Bozza fatta dal traduttore automatico, se configurato (503 se no) |
+| `POST /viaggi/:id/traduzioni/:lingua/approva` | Approva: da ora la traduzione è sul sito |
 | `POST /viaggi/:id/partenze` | Aggiunge una partenza |
 | `GET /partenze/:id` | Una partenza con iscritti e pagamenti |
 | `PUT /partenze/:id` | Modifica una partenza (i posti non possono scendere sotto gli occupati) |

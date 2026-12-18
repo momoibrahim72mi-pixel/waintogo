@@ -1,5 +1,6 @@
 // ISCRIZIONI (una persona su una partenza) e PAGAMENTI registrati a mano.
 import { z } from "zod";
+import type { LinguaTraduzione } from "./traduzione.js";
 
 /**
  * Stati di un'iscrizione:
@@ -82,6 +83,8 @@ export type RicevutaIscrizione = {
   prezzoCentesimi: number;
   accontoCentesimi: number;
   istruzioniPagamento: string;
+  /** Le istruzioni di pagamento nelle traduzioni approvate (vedi D36): il sito sceglie la sua lingua. */
+  istruzioniPagamentoTradotte: Partial<Record<LinguaTraduzione, string>>;
 };
 
 /** Da quanto è stato pagato ricava lo stato del pagamento. */
