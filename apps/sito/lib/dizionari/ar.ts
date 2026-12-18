@@ -214,6 +214,8 @@ export const ar: Dizionario = {
       privacy: "نحتاج إلى موافقتك لمعالجة طلبك",
     },
     erroreGenerico: "حدث خطأ ما، حاول مرة أخرى",
+    troppeRichieste: "طلبات كثيرة جدًا من هذا الاتصال. حاول مرة أخرى بعد بضع دقائق.",
+    giaIscritto: "يوجد طلب بهذا البريد الإلكتروني لهذه الرحلة بالفعل. إذا لم تجد رمز الحجز، راسلنا.",
     inAttesaOcchiello: "أنت في قائمة الانتظار",
     inAttesaTitolo: "سنخبرك فور توفّر مكان",
     ricevutaOcchiello: "تم استلام الطلب",

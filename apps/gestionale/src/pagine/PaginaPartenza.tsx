@@ -450,6 +450,18 @@ function ModuloIscritto(
 }
 
 /**
+ * Excel e Google Fogli trattano come FORMULA una cella che inizia con = + - @ (o tab/a capo).
+ * Nome, cognome e note li scrive chiunque dal sito: un "nome" come =HYPERLINK("http://...")
+ * diventerebbe un link cliccabile, o peggio, dentro il file di chi lo apre ("CSV injection").
+ * Mettendo un apostrofo davanti, il foglio lo mostra come testo normale.
+ * Vale anche per il telefono "+39 ...", che altrimenti Excel proverebbe a calcolare.
+ */
+function cellaSicura(valore: unknown) {
+  const testo = String(valore ?? "");
+  return /^[=+\-@\t\r\n]/.test(testo) ? `'${testo}` : testo;
+}
+
+/**
  * Scarica gli iscritti in un file CSV da aprire con Excel o Google Fogli.
  * Usiamo il punto e virgola come separatore e mettiamo il "BOM" all'inizio del file:
  * è quello che si aspetta Excel in italiano per leggere bene colonne e lettere accentate.
@@ -470,7 +482,7 @@ function scaricaCsv(p: DettaglioPartenza) {
     i.note,
   ]);
   // Ogni valore va tra virgolette (raddoppiando quelle interne), così note con ";" o a capo non rompono le colonne.
-  const csv = [intestazione, ...righe].map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";")).join("\r\n");
+  const csv = [intestazione, ...righe].map((r) => r.map((v) => `"${cellaSicura(v).replaceAll('"', '""')}"`).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;

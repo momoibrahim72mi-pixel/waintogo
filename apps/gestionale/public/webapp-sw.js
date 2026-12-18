@@ -60,6 +60,20 @@ self.addEventListener("fetch", (evento) => {
     return;
   }
 
+  // Lo script della <head> (webapp-testa.js): prima la rete, senza rete l'ultima copia.
+  if (url.pathname === "/webapp-testa.js") {
+    evento.respondWith(
+      fetch(richiesta)
+        .then((risposta) => {
+          const copia = risposta.clone();
+          caches.open(MEMORIA).then((m) => m.put(richiesta, copia));
+          return risposta;
+        })
+        .catch(() => caches.match(richiesta)),
+    );
+    return;
+  }
+
   if (richiesta.mode === "navigate") {
     evento.respondWith(
       fetch(richiesta)

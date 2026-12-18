@@ -52,6 +52,8 @@ solo HTML e JavaScript, e nginx lo serve con pochissima memoria.
 ```bash
 cp .env.example .env        # poi cambia la password
 docker compose up --build
+# in un altro terminale, la prima volta: crea il tuo account del gestionale
+docker compose exec api node dist/utenti.js crea tua@email.it "Il tuo nome"
 ```
 
 - Sito pubblico: http://localhost:3000
@@ -76,7 +78,8 @@ pnpm dev
 | `pnpm typecheck` | Controlla gli errori di TypeScript      |
 | `pnpm test`      | Esegue i test (serve Postgres acceso)   |
 | `pnpm --filter @waintogo/api esempi` | Crea viaggi di esempio (solo se il database è vuoto) |
+| `pnpm --filter @waintogo/api utenti crea <email> "<nome>"` | Crea un account del gestionale (la password è generata e mostrata una volta) |
 
 ## Documentazione
 
-Tutta la documentazione, in italiano, è nella cartella [`docs/`](docs/README.md): architettura, decisioni tecniche, sviluppo, modello dati, roadmap e procedure.
+Tutta la documentazione, in italiano, è nella cartella [`docs/`](docs/README.md): architettura, decisioni tecniche, sviluppo, modello dati, sicurezza, roadmap e procedure.

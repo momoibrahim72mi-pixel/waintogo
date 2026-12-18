@@ -220,3 +220,39 @@ Se una decisione cambia, non si cancella: si aggiunge una nuova voce che la sost
 **Proposta (da confermare):** campi in più nel gestionale per scrivere a mano la versione inglese e araba di ogni viaggio; se mancano, il sito mostra l'italiano.
 **Scartata:** la traduzione automatica. I servizi buoni costano; quelli gratuiti da ospitare (come LibreTranslate) chiedono 1-2 GB di RAM sul cluster e per l'arabo danno risultati scarsi, e su un viaggio venduto un errore di traduzione è un problema vero.
 **Da fare prima di andare online:** far rileggere i testi arabi (e inglesi) dei dizionari a una persona di madrelingua.
+
+### D31 – Login con sessioni salvate nel database
+*2026-12-15 · controllo di sicurezza, chiude la tappa 4 (senza ruoli)*
+
+**Scelta:** login con email e password. La password è salvata come hash **scrypt**; al login l'API crea un token casuale e lo manda in un cookie `HttpOnly`, `Secure`, `SameSite=Strict`; nel database (tabella `sessioni`) c'è solo l'hash del token, con la scadenza a 30 giorni. Spiegazione completa in [sicurezza.md](sicurezza.md).
+**Perché:** il gestionale contiene dati personali e soldi: senza login, chiunque ne conoscesse l'indirizzo poteva leggerli e cancellarli. Con le sessioni nel database il logout è vero (la riga si cancella) e cambiare password butta fuori tutti i dispositivi.
+**Scartate:**
+- *JWT* (un token firmato che il server non salva): non si può revocare prima della scadenza, quindi "Esci" e "cambia password" non butterebbero fuori davvero nessuno. Serve anche una chiave segreta in più da custodire.
+- *Una libreria di autenticazione* (Lucia, Passport, Auth.js): per email e password bastano poche decine di righe con `node:crypto`, e così ogni passaggio è leggibile.
+- *Login con Google*: comodo, ma lega il gestionale a un servizio esterno e richiede di registrare l'app da Google. Si potrà aggiungere.
+
+### D32 – Gli account si creano dal terminale, con password generate
+*2026-12-15*
+
+**Scelta:** non c'è una pagina di registrazione. Il comando `utenti` (`apps/api/src/utenti.ts`) crea, elenca ed elimina gli account e genera una password casuale robusta, mostrata una sola volta.
+**Perché:** il gestionale lo usano poche persone, scelte da Mohamed: una pagina "registrati" sarebbe solo una porta in più. Una password generata è robusta per forza e non resta nella cronologia del terminale.
+
+### D33 – L'API è chiusa per default
+*2026-12-15*
+
+**Scelta:** un "guardiano" (`onRequest` di Fastify, in `apps/api/src/accesso/protezione.ts`) controlla la sessione prima di ogni rotta. Sono aperte solo `/health`, `/pubblico/*`, `/accesso/login` e `/accesso/logout`. Anche una rotta che non esiste risponde 401 a chi non ha fatto il login.
+**Perché:** una rotta nuova è protetta senza doverci pensare. Dimenticarsi di proteggerla è l'errore più comune; dimenticarsi di aprirla si nota subito, perché non funziona.
+
+### D34 – Freni alle richieste di iscrizione
+*2026-12-15*
+
+**Scelta:** trappola invisibile nel modulo, 5 invii ogni 10 minuti per IP (nel sito), una richiesta attiva per email e partenza e 30 richieste all'ora in tutto (nell'API). Le rotte `/pubblico/*` non sono raggiungibili dal gestionale.
+**Perché:** ogni richiesta tiene un posto (D15), quindi chi invia il modulo in automatico può riempire le partenze. Il limite per IP sta nel sito perché solo lui conosce l'IP di chi visita.
+**Scartata:** un CAPTCHA (reCAPTCHA, hCaptcha, Turnstile). Rallenta le persone vere, manda dati di chi visita a un'azienda esterna (GDPR) e costa una dipendenza. Si potrà aggiungere se la trappola e i limiti non bastano.
+
+### D35 – Intestazioni di sicurezza e CSP con nonce
+*2026-12-15*
+
+**Scelta:** sito e gestionale mandano una Content-Security-Policy e le altre intestazioni di sicurezza (elenco in [sicurezza.md](sicurezza.md)). Sul sito la CSP usa un nonce nuovo a ogni richiesta, scritto da `proxy.ts`; sul gestionale, che non ha script in linea, basta `script-src 'self'`.
+**Perché:** se un giorno un bug permettesse di infilare codice in una pagina, il browser si rifiuterebbe di eseguirlo. È la seconda linea di difesa dopo React, che già scrive i testi come testo.
+**Scartata:** `script-src 'unsafe-inline'` sul sito, la strada più semplice con Next: permetterebbe proprio gli script infilati che la CSP deve fermare.

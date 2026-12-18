@@ -12,5 +12,7 @@ RUN pnpm --filter "@waintogo/gestionale..." build
 # Versione di nginx che non gira come root (ascolta sulla porta 8080).
 FROM nginxinc/nginx-unprivileged:1.29-alpine
 COPY apps/gestionale/nginx.conf /etc/nginx/conf.d/default.conf
+# Le intestazioni di sicurezza, incluse da nginx.conf (fuori da conf.d, che nginx carica da solo).
+COPY apps/gestionale/intestazioni-sicurezza.conf /etc/nginx/intestazioni-sicurezza.conf
 COPY --from=build /repo/apps/gestionale/dist /usr/share/nginx/html
 EXPOSE 8080

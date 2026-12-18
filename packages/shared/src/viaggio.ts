@@ -87,8 +87,8 @@ export type Viaggio = ViaggioInput & {
   partenze: Partenza[];
 };
 
-/** Un viaggio come lo vede il sito pubblico: niente dati interni, solo partenze future. */
-export type ViaggioPubblico = Omit<Viaggio, "stato" | "creatoIl" | "aggiornatoIl" | "partenze"> & {
+/** Un viaggio come lo vede il sito pubblico: niente dati interni né IBAN, solo partenze future. */
+export type ViaggioPubblico = Omit<Viaggio, "stato" | "creatoIl" | "aggiornatoIl" | "partenze" | "istruzioniPagamento"> & {
   partenze: PartenzaPubblica[];
   /** Il prezzo più basso tra le partenze future, in centesimi (null se non ci sono date). */
   prezzoDaCentesimi: number | null;

@@ -13,6 +13,12 @@
 //   1. il cookie "lingua", scritto quando si usa il selettore delle lingue;
 //   2. se il cookie non c'è, la lingua del telefono o del browser (intestazione Accept-Language).
 // Se è inglese o arabo, lo manda alla stessa pagina con /en o /ar davanti.
+//
+// Il proxy aggiunge anche la Content-Security-Policy (CSP) a ogni pagina: la regola che dice al
+// browser quali script può eseguire. Next mette nella pagina alcuni script "in linea" suoi; per
+// permettere quelli e SOLO quelli, a ogni richiesta inventiamo un "nonce" (un numero casuale
+// usato una volta) e lo scriviamo nella CSP. Next lo legge e lo aggiunge ai suoi script.
+// Uno script infilato da qualcun altro non conosce il nonce, e il browser lo blocca.
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_LINGUA, eLingua, LINGUA_PREDEFINITA, type Lingua } from "./lib/lingue";
 
@@ -24,8 +30,15 @@ export function proxy(richiesta: NextRequest) {
   // "non trovato", che non riceve i parametri e deve comunque sapere la lingua.
   const intestazioni = new Headers(richiesta.headers);
   intestazioni.set("x-percorso", pathname);
+  const csp = contentSecurityPolicy();
+  // Next cerca il nonce nella CSP della richiesta; il browser la legge nella risposta.
+  intestazioni.set("Content-Security-Policy", csp);
+  const conCsp = (risposta: NextResponse) => {
+    risposta.headers.set("Content-Security-Policy", csp);
+    return risposta;
+  };
 
-  if (primo === "en" || primo === "ar") return NextResponse.next({ request: { headers: intestazioni } });
+  if (primo === "en" || primo === "ar") return conCsp(NextResponse.next({ request: { headers: intestazioni } }));
 
   if (primo === LINGUA_PREDEFINITA) {
     const url = richiesta.nextUrl.clone();
@@ -44,7 +57,32 @@ export function proxy(richiesta: NextRequest) {
   const url = richiesta.nextUrl.clone();
   url.pathname = `/${LINGUA_PREDEFINITA}${pathname}`;
   url.search = search;
-  return NextResponse.rewrite(url, { request: { headers: intestazioni } });
+  return conCsp(NextResponse.rewrite(url, { request: { headers: intestazioni } }));
+}
+
+/**
+ * La Content-Security-Policy del sito (spiegazione di ogni voce in docs/sicurezza.md):
+ *  - script solo con il nonce di questa pagina ('strict-dynamic': quelli che caricano loro
+ *    sono permessi a cascata). In sviluppo Next ha bisogno anche di 'unsafe-eval';
+ *  - immagini dal sito e da qualunque indirizzo https (le foto dei viaggi sono link esterni);
+ *  - niente plugin (object-src), il modulo può inviare solo al sito (form-action),
+ *    e nessun altro sito può mostrarci in un riquadro (frame-ancestors).
+ */
+function contentSecurityPolicy() {
+  const nonce = btoa(crypto.randomUUID());
+  const sviluppo = process.env.NODE_ENV === "development";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${sviluppo ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https: data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
 }
 
 function linguaPreferita(richiesta: NextRequest): Lingua {

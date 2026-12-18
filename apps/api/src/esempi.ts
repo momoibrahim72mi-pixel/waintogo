@@ -6,6 +6,9 @@
 // rispettano le stesse regole dei dati veri.
 import { applicaMigrazioni, creaDb } from "@waintogo/db";
 import { aggiungiGiorni } from "@waintogo/shared";
+import * as accesso from "./accesso/archivio.js";
+import { passwordCasuale } from "./accesso/password.js";
+import { COOKIE_SESSIONE } from "./accesso/rotte.js";
 import { creaApp } from "./app.js";
 
 const url = process.env.DATABASE_URL;
@@ -15,8 +18,14 @@ const { db, chiudi } = creaDb(url);
 await applicaMigrazioni(db);
 const app = creaApp({ db });
 
+// Le rotte del gestionale vogliono il login: usiamo un utente temporaneo,
+// con una password casuale che nessuno vede, e lo cancelliamo alla fine.
+const EMAIL_TEMPORANEA = "dati-di-esempio@waintogo.invalid";
+const utenteId = await accesso.salvaUtente(db, EMAIL_TEMPORANEA, "Dati di esempio", passwordCasuale());
+const cookies = { [COOKIE_SESSIONE]: await accesso.apriSessione(db, utenteId) };
+
 async function chiedi(metodo: "GET" | "POST", percorso: string, corpo?: object) {
-  const r = await app.inject({ method: metodo, url: percorso, payload: corpo });
+  const r = await app.inject({ method: metodo, url: percorso, payload: corpo, cookies });
   if (r.statusCode >= 400) throw new Error(`${metodo} ${percorso}: ${r.body}`);
   return r.json();
 }
@@ -229,5 +238,6 @@ if (esistenti.length > 0) {
   console.log("✓ 6 spese di esempio");
 }
 
+await accesso.eliminaUtente(db, EMAIL_TEMPORANEA);
 await app.close();
 await chiudi();

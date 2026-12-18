@@ -98,6 +98,8 @@ export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta }: Pr
   const avviso = () => {
     if (!esito || esito.ok) return null;
     if (esito.errore === "Dati non validi") return testi.controllaCampi;
+    if (esito.motivo === "troppe") return testi.troppeRichieste;
+    if (esito.motivo === "gia-iscritto") return testi.giaIscritto;
     return lingua === "it" ? esito.errore : testi.erroreGenerico;
   };
 
@@ -159,6 +161,12 @@ export function ModuloIscrizione({ lingua, testi, partenze, partenzaScelta }: Pr
           </label>
         </div>
         {errore("privacy")}
+      </div>
+      {/* La trappola per i programmi automatici (vedi azioni.ts): fuori dallo schermo, saltata dal
+          tasto Tab e nascosta ai lettori di schermo, quindi nessuna persona la compila. */}
+      <div className="trappola" aria-hidden="true">
+        <label htmlFor="sito_web">Sito web</label>
+        <input id="sito_web" name="sito_web" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="largo">
         <button type="submit" className="pulsante" disabled={inCorso}>

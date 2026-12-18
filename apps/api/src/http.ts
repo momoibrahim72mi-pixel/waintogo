@@ -14,8 +14,9 @@ export function datiNonValidi(reply: FastifyReply, errore: z.ZodError) {
   return reply.code(400).send({ errore: "Dati non validi", campi });
 }
 
-export function conflitto(reply: FastifyReply, errore: string, problemi: string[] = []) {
-  return reply.code(409).send({ errore, problemi });
+/** motivo: un codice fisso (non tradotto) che il sito usa per scegliere il messaggio nella lingua giusta. */
+export function conflitto(reply: FastifyReply, errore: string, problemi: string[] = [], motivo?: string) {
+  return reply.code(409).send({ errore, problemi, ...(motivo ? { motivo } : {}) });
 }
 
 export function nonTrovato(reply: FastifyReply, cosa: string) {
@@ -34,4 +35,12 @@ export const oggiVero: Oggi = () => new Date().toISOString().slice(0, 10);
  * Un errore "previsto" lanciato dentro un'operazione (per esempio "non ci sono più posti").
  * Lanciarlo dentro una transazione la annulla; la rotta lo trasforma in una risposta 409.
  */
-export class Rifiutato extends Error {}
+export class Rifiutato extends Error {
+  constructor(
+    messaggio: string,
+    /** Un codice fisso per il sito, se il messaggio va tradotto (per esempio "gia-iscritto"). */
+    public motivo?: string,
+  ) {
+    super(messaggio);
+  }
+}
