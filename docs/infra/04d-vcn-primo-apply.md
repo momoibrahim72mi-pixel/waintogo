@@ -122,4 +122,13 @@ terraform output                           # gli output
 
 ## Note
 
-- _(da compilare durante l'esecuzione)_
+- **Esito (2026-12-18):** VCN `waintogo-vcn` creata nel compartment `waintogo`, CIDR `10.0.0.0/16`, `dns_label = "waintogo"`. Dopo l'`apply`, `terraform state list` mostra `oci_core_vcn.principale` e `terraform plan` risponde `No changes.`
+- Scelta di Mohamed: il CIDR sta in una variabile `vcn_cidr_blocks` di tipo `list(string)` con `default = ["10.0.0.0/16"]` in `variables.tf`. Il valore va come `default` e non in `terraform.tfvars`, perché non è un segreto e deve restare leggibile nel repo.
+- Errori fatti e cosa insegnano:
+  - **Un commit locale con `terraform.tfvars` e il provider (290 MB)**, rimasto dal 13/11 e mai pubblicato. Il `.gitignore` non esclude i file *già* tracciati. Passando a un altro ramo Git li ha cancellati dal disco, da cui l'errore `there is no package for registry.terraform.io/oracle/oci 9.13.0 cached`. Rimedio: `git switch main && git reset origin/main`. Senza `--hard` toglie il commit ma lascia i file sul disco. Lezione: prima di ogni `git push` si guarda `git status`, e con `git log origin/main..main --stat` si controlla cosa si sta per pubblicare.
+  - **Modulo invece di risorsa.** Cercando `vcn` nel registry si finisce facilmente su `oracle-terraform-modules/vcn`, un pacchetto già pronto. Noi usiamo le **risorse** del provider: Registry → Providers → `oracle/oci` → Documentation → filtro.
+  - `compartment_id = var.tenancy_ocid`: così la VCN finirebbe nella radice dell'account. Le risorse del progetto vanno in `var.compartment_ocid`.
+  - In `terraform.tfvars` si scrive `nome = valore`, **senza** `var.`. Il prefisso `var.` si usa solo dove la variabile viene usata.
+  - `"["10.0.0.0/16"]"`: le virgolette vanno solo intorno al testo, le quadre restano fuori: `["10.0.0.0/16"]`.
+  - `state list` lanciato prima di `apply` risponde `No state file was found!`. È normale: lo state nasce con il primo `apply`, mentre `plan` mostra soltanto.
+  - `terraform init` non serve per controllare il codice: si rilancia solo quando cambiano provider, versioni o backend.
