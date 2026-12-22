@@ -130,4 +130,8 @@ In `outputs.tf` aggiungi gli `id` delle due route table. Serviranno nella lezion
 
 ## Note
 
-- _(da compilare durante l'esecuzione)_
+- **2026-12-22:** sull'account solo gratuito il NAT Gateway non si crea: `400-LimitExceeded, NAT gateway limit per VCN reached`. La pagina *Limits, Quotas and Usage* non mostrava il limite, quindi la prova è stata un `apply`, che fallendo non crea nulla e non costa nulla. Mentre si decide, il blocco va commentato con `#`, altrimenti ogni `apply` riprova. Decisione: passare a Pay As You Go (D37).
+- Errori fatti e cosa insegnano:
+  - Copiando l'**Example Usage** si copiano anche i nomi inventati: `var.compartment_id` non esiste. A sinistra dell'uguale c'è il nome dell'argomento del provider (`compartment_id`), a destra la **tua** variabile (`var.compartment_ocid`).
+  - Il nome della risorsa (`test_nat_gateway` nell'esempio) si sceglie corto e chiaro (`nat`), perché lo si riusa nei riferimenti, per esempio `oci_core_nat_gateway.nat.id`.
+  - `display_name` si scrive direttamente nel blocco: una variabile serve solo per valori che cambiano tra account, segreti o riusati in più punti.
