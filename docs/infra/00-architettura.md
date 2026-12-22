@@ -101,6 +101,8 @@ Tempo stimato: circa un'ora, più l'attesa della propagazione DNS.
 2. Si attiva comunque un budget da 1 € con avviso all'1% della spesa reale, cioè a qualsiasi spesa.
 3. Si passa a Pay As You Go **solo se** OKE o le macchine A1 risultano bloccati sull'account gratuito. In quel caso il codice Terraform limita forme e dimensioni ai valori Always Free.
 
+**Aggiornamento 2026-12-22:** il caso del punto 3 si è verificato. Sull'account gratuito il limite di NAT Gateway è 0 (`400-LimitExceeded`), quindi Mohamed passa a Pay As You Go con budget da 1 € sulla tenancy. Vedi D37 in `../decisioni.md` e il passo 1d di `01-account-oci.md`.
+
 ## Cosa va su GitHub e cosa no (2026-11-11)
 
 | Su GitHub (repo `waintogo`) | Fuori da GitHub |

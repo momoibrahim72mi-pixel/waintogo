@@ -1,6 +1,6 @@
 # 01 · Mettere in sicurezza l'account OCI
 
-> Stato: in corso, iniziata il 2026-11-09. Fatto: 1a (MFA) e 1b (compartment `waintogo`). Da fare: 1c (budget). 1d (Pay As You Go) solo se serve.
+> Stato: in corso, iniziata il 2026-11-09. Fatto: 1a (MFA) e 1b (compartment `waintogo`). In corso dal 2026-12-22: 1c (budget) e 1d (Pay As You Go), decisi perché l'account gratuito blocca il NAT Gateway (D37).
 > Home region: **Italy Northwest (Milan)**, `eu-milan-1`, non modificabile.
 
 ## Cosa
@@ -42,7 +42,7 @@ Prima di creare qualsiasi risorsa prepariamo l'account:
 
 1. Vai su **Billing & Cost Management → Budgets → Create Budget**.
 2. Compila il budget:
-   - Target: Compartment `waintogo`. *Facoltativo:* crea un secondo budget su tutta la tenancy.
+   - Target: **la tenancy intera (root)**, così l'avviso copre anche una risorsa creata per sbaglio fuori dal compartment `waintogo`. *Facoltativo:* un secondo budget solo sul compartment `waintogo`.
    - Name: `waintogo-guardia`
    - Schedule: Monthly, Amount: `1` (EUR)
 3. Aggiungi la regola di avviso:
@@ -51,11 +51,12 @@ Prima di creare qualsiasi risorsa prepariamo l'account:
    - Email: la tua
 4. Aggiungi una seconda regola: **Forecast Spend** al 100%.
 
-### 1d · Pay As You Go (da decidere insieme)
+### 1d · Pay As You Go (deciso il 2026-12-22, D37)
 
 1. Vai su **Billing & Cost Management → Upgrade and Manage Payment**.
-2. Scegli **Pay As You Go** e inserisci la carta. Oracle fa una preautorizzazione temporanea che poi viene annullata.
-3. Le risorse Always Free restano gratuite. Paghi solo se crei risorse fuori dai limiti, e per questo c'è il budget del passo 1c.
+2. Scegli **Pay As You Go** e inserisci la carta. Oracle fa una **preautorizzazione di 100 dollari** (o l'equivalente in euro, circa 93 € a dicembre 2026) per verificare la carta. Non è un pagamento: Oracle la annulla subito, ma è la banca a decidere quando la cifra torna disponibile, di solito qualche giorno ([documentazione Oracle](https://docs.oracle.com/iaas/Content/Billing/Tasks/changingpaymentmethod.htm)). Sulla carta devono esserci almeno quei fondi, altrimenti l'upgrade fallisce. Se dopo una o due settimane la cifra risulta ancora bloccata, contatta la banca e poi il supporto Billing di Oracle.
+3. Le risorse Always Free restano gratuite. Paghi solo se crei risorse fuori dai limiti, e per questo c'è il budget del passo 1c, che va fatto **prima**.
+4. L'attivazione può richiedere da qualche minuto a qualche ora, e arriva un'email di conferma. I limiti dei servizi, come quello del NAT Gateway, si aggiornano dopo: se Terraform dà ancora `LimitExceeded`, aspetta e riprova.
 
 ## Verifica
 
@@ -74,4 +75,4 @@ Prima di creare qualsiasi risorsa prepariamo l'account:
 ## Note
 
 - Credenziali, codici di recupero e OCID sensibili non vanno mai scritti qui.
-- _(da compilare durante l'esecuzione: problemi incontrati, schermate diverse da quelle descritte)_
+- **2026-12-22:** sull'account solo gratuito `terraform apply` del NAT Gateway ha risposto `400-LimitExceeded, NAT gateway limit per VCN reached`: il limite è 0. Nella pagina *Limits, Quotas and Usage* il servizio "Virtual Cloud Network" non mostrava il limite del NAT, quindi la prova vera è stata l'`apply`, che fallendo non crea nulla. Da qui la decisione di passare a Pay As You Go (D37).
