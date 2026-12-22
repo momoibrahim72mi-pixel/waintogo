@@ -54,7 +54,7 @@ Prima di creare qualsiasi risorsa prepariamo l'account:
 ### 1d · Pay As You Go (deciso il 2026-12-22, D37)
 
 1. Vai su **Billing & Cost Management → Upgrade and Manage Payment**.
-2. Scegli **Pay As You Go** e inserisci la carta. Oracle fa una preautorizzazione temporanea che poi viene annullata.
+2. Scegli **Pay As You Go** e inserisci la carta. Oracle fa una **preautorizzazione di 100 dollari** (o l'equivalente in euro, circa 93 € a dicembre 2026) per verificare la carta. Non è un pagamento: Oracle la annulla subito, ma è la banca a decidere quando la cifra torna disponibile, di solito qualche giorno ([documentazione Oracle](https://docs.oracle.com/iaas/Content/Billing/Tasks/changingpaymentmethod.htm)). Sulla carta devono esserci almeno quei fondi, altrimenti l'upgrade fallisce. Se dopo una o due settimane la cifra risulta ancora bloccata, contatta la banca e poi il supporto Billing di Oracle.
 3. Le risorse Always Free restano gratuite. Paghi solo se crei risorse fuori dai limiti, e per questo c'è il budget del passo 1c, che va fatto **prima**.
 4. L'attivazione può richiedere da qualche minuto a qualche ora, e arriva un'email di conferma. I limiti dei servizi, come quello del NAT Gateway, si aggiornano dopo: se Terraform dà ancora `LimitExceeded`, aspetta e riprova.
 
