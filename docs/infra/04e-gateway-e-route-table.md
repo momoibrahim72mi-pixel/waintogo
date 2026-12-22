@@ -1,6 +1,6 @@
 # 04e · Le porte della rete: gateway e route table
 
-> Corso "team infrastruttura", lezione 5 (preparata il 2026-12-18). Obiettivo: dare alla VCN le sue **porte verso l'esterno** e i **cartelli** che dicono quale porta usare. Le subnet arrivano nella lezione successiva.
+> Corso "team infrastruttura", lezione 5 (preparata il 2026-12-18, fatta il 2026-12-22). Obiettivo: dare alla VCN le sue **porte verso l'esterno** e i **cartelli** che dicono quale porta usare. Le subnet arrivano nella lezione successiva.
 
 ## Cosa
 
@@ -131,7 +131,16 @@ In `outputs.tf` aggiungi gli `id` delle due route table. Serviranno nella lezion
 ## Note
 
 - **2026-12-22:** sull'account solo gratuito il NAT Gateway non si crea: `400-LimitExceeded, NAT gateway limit per VCN reached`. La pagina *Limits, Quotas and Usage* non mostrava il limite, quindi la prova è stata un `apply`, che fallendo non crea nulla e non costa nulla. Mentre si decide, il blocco va commentato con `#`, altrimenti ogni `apply` riprova. Decisione: passare a Pay As You Go (D37).
+- **Esito (2026-12-22):** dopo il passaggio a Pay As You Go il limite del NAT è salito e l'`apply` è riuscito. Create: `oci_core_internet_gateway.internet`, `oci_core_nat_gateway.nat`, `oci_core_service_gateway.oracle`, `oci_core_route_table.pubblica` e `oci_core_route_table.privata`, più il data source `oci_core_services.oracle`. Il data source ha letto un solo servizio, *All LIN Services In Oracle Services Network*: `LIN` è la sigla di Milano. `plan` finale: `No changes.`
+- Dopo l'upgrade Oracle manda un'email che dice che i servizi sono stati *"reinstated"*. È la conferma del passaggio a Pay As You Go, e da quel momento i limiti si aggiornano.
 - Errori fatti e cosa insegnano:
   - Copiando l'**Example Usage** si copiano anche i nomi inventati: `var.compartment_id` non esiste. A sinistra dell'uguale c'è il nome dell'argomento del provider (`compartment_id`), a destra la **tua** variabile (`var.compartment_ocid`).
   - Il nome della risorsa (`test_nat_gateway` nell'esempio) si sceglie corto e chiaro (`nat`), perché lo si riusa nei riferimenti, per esempio `oci_core_nat_gateway.nat.id`.
   - `display_name` si scrive direttamente nel blocco: una variabile serve solo per valori che cambiano tra account, segreti o riusati in più punti.
+  - `oci_core_service_gateways` (con la *s*) non è `oci_core_services`: il primo elenca i Service Gateway **già creati**, il secondo i **servizi Oracle** a cui collegarsi. Il secondo non ha argomenti Required, quindi niente `compartment_id`.
+  - Per un elemento di una lista nel data source il percorso è completo: `data.oci_core_services.oracle.services[0].id`. Prima viene la lista `services`, poi la posizione `[0]` (si conta da zero), poi l'attributo.
+  - `compartment_ocid = ...` dentro una risorsa: a sinistra va il nome dell'argomento del provider (`compartment_id`), a destra la tua variabile.
+  - Nelle route table, `cidr_block` è **Deprecated**: si usano `destination` + `destination_type`. Un argomento Deprecated non si usa nel codice nuovo.
+  - `destination` è **dove** si va (per esempio il servizio Oracle), `network_entity_id` è **da quale porta** si passa (il gateway). Mettere l'id del servizio in `network_entity_id` è sbagliato.
+  - I valori che Oracle conosce già si leggono, non si ricopiano: `destination = data.oci_core_services.oracle.services[0].cidr_block` invece del testo scritto a mano.
+  - Se `plan` dice `No changes` ma una risorsa nuova non compare in `terraform state list`, Terraform non vede il blocco: il file non è salvato, il blocco è commentato, oppure non è in un file `.tf` della cartella. Controllo veloce: `grep -n "nome" *.tf`.

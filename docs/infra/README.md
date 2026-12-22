@@ -13,7 +13,7 @@ Il codice Terraform è in [`infra/terraform/`](../../infra/terraform/).
 | [04b-terraform-come-si-lavora.md](04b-terraform-come-si-lavora.md) | Lezione 2: linguaggio, registry, ciclo fmt/validate/plan/apply | Fatta |
 | [04c-primo-progetto-terraform.md](04c-primo-progetto-terraform.md) | Lezione 3: provider, variabili e lettura di prova | Fatta |
 | [04d-vcn-primo-apply.md](04d-vcn-primo-apply.md) | Lezione 4: la VCN, il primo `apply` e lo state | Fatta |
-| [04e-gateway-e-route-table.md](04e-gateway-e-route-table.md) | Lezione 5: Internet, NAT e Service Gateway, route table | Da fare |
+| [04e-gateway-e-route-table.md](04e-gateway-e-route-table.md) | Lezione 5: Internet, NAT e Service Gateway, route table | Fatta |
 
 La guida 02 (dominio e DNS) verrà scritta quando si comprerà il dominio, a infrastruttura finita.
 
