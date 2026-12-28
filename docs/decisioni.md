@@ -272,3 +272,11 @@ Il sito mostra solo le traduzioni approvate. Se poi cambia il testo italiano, la
 **Le tappe devono corrispondere:** una traduzione con giorni diversi dall'itinerario italiano viene rifiutata, altrimenti sul sito un giorno resterebbe senza testo.
 **Cosa si traduce:** titolo, sottotitolo, destinazione, descrizione, fascia d'età, punti forti, incluso, non incluso, info utili, istruzioni di pagamento (l'IBAN va controllato che resti identico) e le tappe. Il nome del viaggio e le istruzioni tradotte compaiono anche nella ricevuta dopo l'iscrizione.
 **Le istruzioni di pagamento tradotte non vanno nella pagina del viaggio** (come quelle italiane, D34): l'API le toglie dalle traduzioni pubbliche e le manda solo nella ricevuta di chi ha appena chiesto un posto (`istruzioniPagamentoTradotte`), insieme a quelle italiane; il sito sceglie la sua lingua.
+
+### D37 – Account OCI passato a Pay As You Go
+*2026-12-22 · scelta di Mohamed*
+
+**Scelta:** l'account Oracle Cloud passa da "solo gratuito" a **Pay As You Go**, con un budget da 1 € al mese sull'intera tenancy e avvisi su spesa reale (1%) e prevista (100%).
+**Perché:** creando il NAT Gateway con Terraform, Oracle ha risposto `400-LimitExceeded, NAT gateway limit per VCN reached`. Sull'account solo gratuito il limite di NAT Gateway (e quasi certamente di Service Gateway) è **0**. Senza NAT i nodi di Kubernetes non potrebbero stare in una subnet privata. È il caso previsto nella strategia "costo zero" di `infra/00-architettura.md`: Pay As You Go solo se bloccati.
+**Cosa abbiamo scartato:** restare sul gratuito mettendo i nodi in una subnet pubblica con IP pubblico, protetti solo dalle regole firewall. Sarebbe costato zero senza alcun rischio di spesa, ma i nodi sarebbero raggiungibili da internet: basta una regola sbagliata per esporli.
+**Il costo resta zero:** NAT Gateway, Service Gateway, VCN e route table non si pagano. Le risorse Always Free restano gratuite. Il budget avvisa a qualunque spesa, e il codice Terraform resta dentro i limiti Always Free (2 nodi A1 da 2 OCPU e 12 GB). Non si può tornare all'account solo gratuito.

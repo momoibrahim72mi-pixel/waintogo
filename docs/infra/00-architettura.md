@@ -69,7 +69,7 @@ L'account va passato a **Pay As You Go** con un avviso di budget a 1 €. Resta 
 | 1 | Account OCI messo in sicurezza: MFA, compartment, budget, Pay As You Go | `01-account-oci.md` |
 | 2 | Dominio e DNS su Cloudflare | `02-dominio-dns.md` |
 | 3 | Terraform e credenziali API OCI | `03-terraform-e-credenziali.md` |
-| 4 | Rete VCN e cluster OKE con Terraform, `kubectl` dal PC | `04a`, `04b`, `04c`, `04d`, `04e` e successive |
+| 4 | Rete VCN e cluster OKE con Terraform, `kubectl` dal PC | `04a`, `04b`, `04c`, `04d`, `04e`, `04f` e successive |
 | 5 | Ingress, cert-manager, hello world in HTTPS | `05-ingress-tls.md` |
 | 6 | Postgres con CNPG e backup su Object Storage | `06-database.md` |
 | 7 | OCIR e CI/CD con GitHub Actions e Argo CD | `07-cicd.md` |
@@ -100,6 +100,8 @@ Tempo stimato: circa un'ora, più l'attesa della propagazione DNS.
 1. Si resta sull'account **solo gratuito** finché funziona. Su questo tipo di account le risorse a pagamento non si possono proprio creare, quindi è la protezione più forte.
 2. Si attiva comunque un budget da 1 € con avviso all'1% della spesa reale, cioè a qualsiasi spesa.
 3. Si passa a Pay As You Go **solo se** OKE o le macchine A1 risultano bloccati sull'account gratuito. In quel caso il codice Terraform limita forme e dimensioni ai valori Always Free.
+
+**Aggiornamento 2026-12-22:** il caso del punto 3 si è verificato. Sull'account gratuito il limite di NAT Gateway è 0 (`400-LimitExceeded`), quindi Mohamed passa a Pay As You Go con budget da 1 € sulla tenancy. Vedi D37 in `../decisioni.md` e il passo 1d di `01-account-oci.md`.
 
 ## Cosa va su GitHub e cosa no (2026-11-11)
 
