@@ -116,3 +116,75 @@ resource "oci_core_security_list" "lb" {
     }
   }
 }
+resource "oci_core_security_list" "api" {
+  compartment_id = var.compartment_ocid
+  vcn_id         = oci_core_vcn.principale.id
+  display_name   = "waintogo-sl-api"
+
+  ingress_security_rules {
+    description = "I nodi parlano con l'API di Kubernetes"
+    protocol    = "6"
+    source      = local.cidr_nodi
+    tcp_options {
+      max = 6443
+      min = 6443
+    }
+  }
+  ingress_security_rules {
+    description = "I nodi parlano con il control plane"
+    protocol    = "6"
+    source      = local.cidr_nodi
+    tcp_options {
+      max = 12250
+      min = 12250
+    }
+  }
+  ingress_security_rules {
+    description = "Path discovery"
+    protocol    = "1"
+    source      = local.cidr_nodi
+    icmp_options {
+      type = 3
+      code = 4
+    }
+  }
+  ingress_security_rules {
+    description = "kubectl dal mio PC"
+    protocol    = "6"
+    source      = var.ip_amministratore
+    tcp_options {
+      max = 6443
+      min = 6443
+    }
+  }
+  egress_security_rules {
+    description      = "Il control plane parla con il servizio OKE"
+    protocol         = "6"
+    destination      = local.servizi_oracle
+    destination_type = "SERVICE_CIDR_BLOCK"
+  }
+  egress_security_rules {
+    description      = "Path discovery"
+    protocol         = "1"
+    destination      = data.oci_core_services.oracle.services[0].cidr_block
+    destination_type = "SERVICE_CIDR_BLOCK"
+    icmp_options {
+      type = 3
+      code = 4
+    }
+  }
+  egress_security_rules {
+    description = "Il control plane parla con i nodi"
+    protocol    = "6"
+    destination = local.cidr_nodi
+  }
+  egress_security_rules {
+    description = "Path discovery"
+    protocol    = "1"
+    destination = local.cidr_nodi
+    icmp_options {
+      type = 3
+      code = 4
+    }
+  }
+}
