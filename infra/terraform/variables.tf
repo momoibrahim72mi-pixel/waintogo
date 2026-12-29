@@ -16,3 +16,7 @@ variable "vcn_cidr_blocks" {
   type        = list(string)
   default     = ["10.0.0.0/16"]
 }
+variable "ip_amministratore" {
+  description = "Ip pubblico del pc amministratore"
+  type        = string
+}
