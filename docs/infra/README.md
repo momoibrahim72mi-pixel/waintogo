@@ -15,6 +15,7 @@ Il codice Terraform è in [`infra/terraform/`](../../infra/terraform/).
 | [04d-vcn-primo-apply.md](04d-vcn-primo-apply.md) | Lezione 4: la VCN, il primo `apply` e lo state | Fatta |
 | [04e-gateway-e-route-table.md](04e-gateway-e-route-table.md) | Lezione 5: Internet, NAT e Service Gateway, route table | Fatta |
 | [04f-subnet-e-security-list.md](04f-subnet-e-security-list.md) | Lezione 6: le tre subnet e le regole firewall per OKE | Fatta |
+| [04g-cluster-oke.md](04g-cluster-oke.md) | Lezione 7: il cluster OKE, i due nodi A1 e `kubectl` | Da fare |
 
 La guida 02 (dominio e DNS) verrà scritta quando si comprerà il dominio, a infrastruttura finita.
 
