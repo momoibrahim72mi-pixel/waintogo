@@ -10,3 +10,6 @@ output "subnet_lb_id" {
 output "subnet_nodi_id" {
   value = oci_core_subnet.nodi.id
 }
+output "versioni_k8s" {
+  value = data.oci_containerengine_cluster_option.opzioni.kubernetes_versions
+}
