@@ -1,6 +1,6 @@
 # 04f · I piani del palazzo: subnet e regole firewall
 
-> Corso "team infrastruttura", lezione 6 (preparata il 2026-12-28). Obiettivo: creare le **tre subnet** che ospiteranno il cluster OKE e i loro **portieri** (security list), aprendo solo le porte che Kubernetes usa davvero.
+> Corso "team infrastruttura", lezione 6 (preparata il 2026-12-28, fatta il 2026-12-29). Obiettivo: creare le **tre subnet** che ospiteranno il cluster OKE e i loro **portieri** (security list), aprendo solo le porte che Kubernetes usa davvero.
 
 ## Cosa
 
@@ -51,7 +51,7 @@ Notazione: **TCP 6443** = protocollo TCP, porta 6443. **ICMP 3,4** = messaggio I
 | Ingresso | nodi | tutti | I pod su un nodo parlano con i pod sull'altro nodo |
 | Ingresso | api | TCP tutte | Il control plane parla con i nodi |
 | Ingresso | ovunque (`0.0.0.0/0`) | ICMP 3,4 | Path discovery |
-| Ingresso | lb | TCP 30000-32767 | Il load balancer porta le visite ai servizi Kubernetes (le "NodePort") |
+| Ingresso | lb | TCP 30000-32767 | Il load balancer porta le visite ai servizi Kubernetes (le NodePort) |
 | Ingresso | lb | TCP 10256 | Il load balancer controlla che kube-proxy sia vivo |
 | Uscita | nodi | tutti | Pod verso pod |
 | Uscita | ovunque | ICMP 3,4 | Path discovery |
@@ -159,4 +159,19 @@ ingress_security_rules {
 
 ## Note
 
-- _(da compilare durante l'esecuzione)_
+- **Esito (2026-12-29):** create `oci_core_security_list.lb`, `.api` e `.nodi` (4, 8 e 11 regole) e `oci_core_subnet.api`, `.lb` e `.nodi`. La rete dello schema della lezione 1 è completa. Il ramo si chiamava `infra/firewall`; i `locals` e la variabile `ip_amministratore` erano arrivati prima con la PR 16.
+- Il codice delle subnet l'ha scritto Claude, commentato riga per riga, su richiesta di Mohamed. Le security list le ha scritte Mohamed: la prima (`lb`) partendo da un esempio completo, le altre da solo.
+- Errori fatti e cosa insegnano:
+  - **Ramo creato da un `main` vecchio.** `infra/subnet` era partito da prima dell'unione dei gateway, e la PR aveva 2 conflitti in `rete.tf`. Rimedio: sul ramo `git merge origin/main`, poi `git checkout --ours rete.tf` per tenere la propria versione (che conteneva già tutto), commit e push. I conflitti non si risolvono dall'editor di GitHub. Regola: **prima di creare un ramo, sempre `git switch main && git pull`**.
+  - **Aprire una PR non è unirla.** *Create pull request* propone, *Merge pull request* → *Confirm merge* porta il codice in `main`. Una PR unita diventa viola con la scritta *Merged*.
+  - **Graffe spaiate.** Ogni `{` apre una "scatola" e ogni `}` la chiude. Una `}` di troppo o spostata mette le regole nella scatola sbagliata: per esempio le `egress` finite dentro l'`ingress`, o le `route_rules` rimaste fuori dalla route table. Non si risolve cancellando i blocchi che danno errore: si sposta la graffa. In VS Code, cliccando accanto a una graffa si evidenzia quella che la chiude.
+  - **`source_port_range` è una trappola dell'Example Usage.** Indica la porta di *partenza* del pacchetto, che è casuale. La porta di *arrivo* si scrive con `min` e `max` direttamente dentro `tcp_options`.
+  - **"Tutte le porte" si scrive togliendo `tcp_options`.** `min = 0` non è valido: le porte vanno da 1 a 65535.
+  - **`min` è il numero più piccolo, `max` il più grande.** Invertirli passa `validate`, ma Oracle rifiuta la regola all'apply.
+  - **Verso i servizi Oracle servono due righe:** `destination = local.servizi_oracle` **e** `destination_type = "SERVICE_CIDR_BLOCK"`.
+  - **Virgolette doppie dentro un testo** chiudono il testo: `"(le "NodePort")"` si rompe. Si tolgono, oppure si scrivono `\"`.
+  - **`type = string` senza virgolette:** il tipo è una parola chiave, non un testo.
+  - **Niente `default` per i dati personali** (come l'IP di casa): `variables.tf` va su GitHub, il valore va in `terraform.tfvars`.
+  - **`terraform fmt` non tocca il testo tra virgolette:** un tab dentro una `description` va tolto a mano.
+  - Un `locals` dichiarato ma mai usato non dà errori, quindi un `plan` con `No changes` non dimostra che il blocco esiste. Lo dimostra il primo `local.nome` che lo usa.
+  - Abitudine utile: **un commit dopo ogni `apply` riuscito**.
